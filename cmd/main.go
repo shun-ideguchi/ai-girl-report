@@ -10,6 +10,7 @@ import (
 	"github.com/joho/godotenv"
 
 	"github.com/shun-ideguchi/ai-girl-report/internal/domain/port"
+	"github.com/shun-ideguchi/ai-girl-report/internal/infrastructure/cache"
 	"github.com/shun-ideguchi/ai-girl-report/internal/infrastructure/line"
 	aisummarizer "github.com/shun-ideguchi/ai-girl-report/internal/infrastructure/openai"
 	"github.com/shun-ideguchi/ai-girl-report/internal/infrastructure/qiita"
@@ -24,6 +25,7 @@ type config struct {
 	LineChannelToken string
 	LineUserID       string
 	ArticleLimit     int
+	CachePath        string
 }
 
 func loadConfig() (config, error) {
@@ -40,6 +42,7 @@ func loadConfig() (config, error) {
 		LineChannelToken: os.Getenv("LINE_CHANNEL_TOKEN"),
 		LineUserID:       os.Getenv("LINE_USER_ID"),
 		ArticleLimit:     limit,
+		CachePath:        getEnv("CACHE_PATH", ".cache/sent_articles.json"),
 	}, nil
 }
 
@@ -72,8 +75,9 @@ func main() {
 
 	fetcher := qiita.NewClient(cfg.QiitaAPIToken)
 	notifier := line.NewNotifier(cfg.LineChannelToken, cfg.LineUserID)
+	sentStore := cache.NewFileSentStore(cfg.CachePath)
 
-	report := usecase.NewDailyReport(fetcher, summarizer, notifier)
+	report := usecase.NewDailyReport(fetcher, summarizer, notifier, sentStore)
 
 	ctx := context.Background()
 	if err := report.Execute(ctx, cfg.ArticleLimit); err != nil {

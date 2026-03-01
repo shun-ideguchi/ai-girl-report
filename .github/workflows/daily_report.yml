@@ -16,6 +16,13 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Restore sent articles cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/sent_articles.json # 送信済み記事キャッシュのパス
+          key: sent-articles-${{ github.run_id }} # 実行IDをキーにしてキャッシュを保存
+          restore-keys: sent-articles-  # 過去の実行でキャッシュが存在する場合は復元
+
       - name: Run daily report
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

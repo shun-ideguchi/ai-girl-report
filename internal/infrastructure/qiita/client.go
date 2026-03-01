@@ -39,7 +39,7 @@ func NewClient(token string) *Client {
 	}
 }
 
-func (c *Client) FetchPopularArticles(ctx context.Context, limit int) ([]model.Article, error) {
+func (c *Client) FetchPopularArticles(ctx context.Context, page, perPage int) ([]model.Article, error) {
 	yesterday := time.Now().AddDate(0, 0, -1).Format("2006-01-02")
 	query := fmt.Sprintf("created:>=%s stocks:>3", yesterday)
 
@@ -49,8 +49,8 @@ func (c *Client) FetchPopularArticles(ctx context.Context, limit int) ([]model.A
 	}
 
 	params := url.Values{}
-	params.Set("page", "1")
-	params.Set("per_page", fmt.Sprintf("%d", limit))
+	params.Set("page", fmt.Sprintf("%d", page))
+	params.Set("per_page", fmt.Sprintf("%d", perPage))
 	params.Set("query", query)
 	endpoint.RawQuery = params.Encode()
 

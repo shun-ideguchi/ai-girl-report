@@ -7,5 +7,5 @@ import (
 )
 
 type ArticleFetcher interface {
-	FetchPopularArticles(ctx context.Context, limit int) ([]model.Article, error)
+	FetchPopularArticles(ctx context.Context, page, perPage int) ([]model.Article, error)
 }
